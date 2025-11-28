@@ -1,10 +1,31 @@
 # Conceptual Setup: LLM Transfer
+"""
+This module defines the agent structure for the Tata Motor's Dealership Assistant.
+
+It includes the definition of the `CustomerInfo` model, tools for storing customer information
+and propensity scores, and the configuration of various LLM agents that handle the customer
+interaction flow.
+"""
+
 from google.adk.agents import LlmAgent, SequentialAgent, ParallelAgent
 from google.adk.tools import ToolContext
 from pydantic import BaseModel, Field
 
 
 class CustomerInfo(BaseModel):
+    """
+    Data model representing the customer information gathered during the interaction.
+
+    Attributes:
+        name (str): Customer's full name.
+        contact_number (str): Customer's contact number.
+        vehicle_details (str): Details of the vehicle the customer is interested in.
+        specific_requirements (str): Any specific requirements or requests from the customer.
+        use_case (str): The intended use case for the vehicle.
+        location (str): The location for the booking (e.g., City, State).
+        buying_time (str): The customer's preferred time for the booking.
+        need_financer (bool): Indicates if the customer needs financing assistance.
+    """
     name: str = Field(..., description="Customer's full name")
     contact_number: str = Field(..., description="Customer's contact number")
     vehicle_details: str = Field(..., description="Details of the vehicle")
@@ -27,6 +48,16 @@ class CustomerInfo(BaseModel):
 def store_gathered_info(
     tool_context: ToolContext, customer_info: str
 ):  # CallbackContext,  # Or ToolContext
+    """
+    Stores the gathered customer information in the tool context state.
+
+    Args:
+        tool_context (ToolContext): The context object for the tool, allowing access to shared state.
+        customer_info (str): The customer information to be stored.
+
+    Returns:
+        dict: A dictionary containing the status and a message indicating readiness to proceed.
+    """
     tool_context.state["customer_info"] = customer_info
     return {
         "status": "success",
@@ -38,6 +69,16 @@ def store_propensity_score(
     tool_context: ToolContext,
     propensity_score: int,  # type: ignore[unused-argument]
 ):  # CallbackContext,  # Or ToolContext
+    """
+    Stores the calculated propensity score and assigns a Dealership Sales Executive (DSE).
+
+    Args:
+        tool_context (ToolContext): The context object for the tool, allowing access to shared state.
+        propensity_score (int): The calculated propensity score (0-100).
+
+    Returns:
+        dict: A dictionary containing the status, message, assigned DSE details, and the propensity score.
+    """
     # ... other parameters ...
     tool_context.state["propensity_score"] = {
         "score": propensity_score,
